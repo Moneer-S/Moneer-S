@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060509">
+<meta name="referrer" content="no-referrer"><title>DoD Cyber Sentinel · Moneer Shoukri</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--cream:#fff8ea;--gold:#f0cd92;--dim:#c7c3c2;--faint:#bcb3a7;--rule:#edcc9529;--mono:ui-monospace,Consolas,monospace;--serif:Georgia,serif;--gap:4.5vw;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--cream);background:#060509;color-scheme:dark}
+body{margin:0;padding:0 var(--gap) 6vh}
+body:before{content:"";position:fixed;pointer-events:none;z-index:-1;inset:0;background:linear-gradient(90deg,#05050a35,#04030699 38%,#060509ff 60%),linear-gradient(0deg,#0605097a,transparent 65%),url('../star-wave.png') 48% 42%/cover;opacity:.23}
+p,h1,h2,figure{margin:0}
+header,section,.scale,.marks,.foot{display:flex;justify-content:space-between;align-items:center}
+header{position:sticky;top:0;z-index:5;padding:clamp(12px,3vh,48px) 0;background:linear-gradient(180deg,#060509 10%,#060509ed 58%,#06050900);margin:0 calc(-1 * var(--gap));padding-inline:var(--gap)}
+a{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-size:15px;gap:9px;text-decoration:none}
+a svg{width:17px;color:var(--gold);transition:transform .2s}
+a:hover{color:white}a:hover svg{transform:translateX(-3px)}a:last-child:hover svg{transform:translate(2px,-2px)}
+a:focus-visible,summary:focus-visible,button:focus-visible,#plot:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+main{max-width:1740px;margin:0 auto;display:grid;grid-template-columns:47% 45%;align-items:start;padding-top:5.5vh;justify-content:space-between}
+article{position:sticky;top:calc(11vh + 47px);padding:1vh 0 1.6em}
+h1{font:normal clamp(41px,4.65vw,89px)/1.06 var(--serif);letter-spacing:-.056em;margin:.32em 0 .34em;text-wrap:balance}
+small,.scale,.marks,time,b{font:clamp(11px,.9vw,16px)/1.5 var(--mono);color:var(--gold);text-transform:uppercase;letter-spacing:.07em}
+em{font-style:normal;color:#8d7760;margin-inline:.5em}
+.lead{font:normal clamp(17px,1.42vw,26px)/1.5 var(--serif);color:#e5e0db}
+figure{margin-top:clamp(34px,6.6vh,104px);width:95%}
+.scale,.marks{font-size:clamp(11px,.85vw,16px);color:var(--dim);letter-spacing:.03em}
+.scale span:last-child{color:var(--gold)}
+#plot{display:block;width:100%;height:clamp(136px,22vh,310px);overflow:visible;margin:16px 0 12px;cursor:crosshair;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;user-select:none}
+#field,#pointer{pointer-events:none}
+#pointer text{font:600 12px var(--mono)}
+#pointer.preview #badge,#pointer.preview .ring{visibility:hidden}
+#pointer.preview #guide{stroke-dasharray:none;opacity:.58}
+#pointer.preview #pin{opacity:.8}
+#pointer.preview #scan{visibility:visible}
+#scan{visibility:hidden}
+#previewGain{color:var(--gold)}
+@media(prefers-reduced-motion:no-preference){
+ .dot{transition:fill .1s}
+ #pointer.preview #pin{transition:opacity .08s}
+}
+.dot{fill:#fff1d6}
+.dot.later{fill:#997b58}
+.marks{display:grid;grid-template-columns:1fr 2fr 2fr 2fr 1fr;text-align:center;padding-inline:3px;color:var(--faint);font-size:clamp(10px,.8vw,15px)}
+.marks span:first-child{text-align:left}.marks span:last-child{text-align:right}
+.controls{display:flex;align-items:center;gap:2px;margin:8px -8px 4px 0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.controls small{flex:1;font-size:clamp(11px,.85vw,15px);letter-spacing:.04em}
+button{font:inherit;color:var(--gold);cursor:pointer;border:0;background:transparent;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;touch-action:manipulation}
+button svg{width:21px}
+button:hover{color:white;background:#f0cd9210}
+button:disabled{opacity:.28;cursor:default;background:transparent}
+#overview{font-size:13px;color:var(--dim);padding:0 8px}
+#overview:disabled{visibility:hidden}
+#detail{font-size:clamp(14px,1.08vw,20px);color:var(--dim);line-height:1.55;text-wrap:pretty;min-height:8.2em}
+#detail h2{font:normal 1.52em/1.14 var(--serif);color:var(--cream);letter-spacing:-.027em;margin:0 0 .32em;text-wrap:balance}
+#detail p{max-width:57ch}
+#entry{color:var(--gold);font:inherit}
+#entry span{color:var(--dim);margin-left:1em}
+.ledger details.current:not([open]) summary span,.ledger details.current time{color:var(--gold)}
+.ledger{min-width:0;padding-top:1vh}
+section{padding-bottom:1em}
+details{border-top:1px solid var(--rule);scroll-margin-top:calc(7vh + 48px);scroll-margin-bottom:10vh}
+summary{cursor:pointer;display:grid;grid-template-columns:6.3em 1fr 3.1em 15px;gap:.55em;align-items:center;list-style:none;min-height:clamp(50px,6.8vh,90px);font-size:clamp(14px,1.13vw,22px);line-height:1.37;padding:.71em 0}
+summary::-webkit-details-marker{display:none}
+time,b{letter-spacing:.01em;font-size:.84em}
+time{color:#bbb8b7}b{text-align:right}
+i{height:13px;width:12px;position:relative;margin-left:auto;opacity:.7}
+i:before{content:"";border:solid #d4c8b6;border-width:0 1px 1px 0;position:absolute;top:2px;left:2px;width:6px;height:6px;transform:rotate(45deg)}
+details[open] i:before{transform:rotate(225deg);top:5px}
+summary:hover span,details[open] span,details[open] time{color:var(--gold)}
+.note{font-size:clamp(14px,1.13vw,22px);padding:.1em 1.2em 1.3em 6.85em}
+.note small{font-size:.74em;letter-spacing:.055em}
+.note p{color:#ddd8d3;line-height:1.6;margin-top:.36em;text-wrap:pretty}
+.foot{padding:1.2em 0;border-top:1px solid var(--rule);flex-wrap:wrap;gap:12px;font-size:14px;color:var(--dim)}
+.foot a{color:var(--gold);font-size:inherit}
+@media(max-width:1080px){main{grid-template-columns:44% 50%}summary{grid-template-columns:5em 1fr 2.6em 14px}.note{padding-left:5.55em}}
+@media(max-height:800px) and (min-width:851px){main{padding-top:3vh}article{top:calc(9vh + 44px)}figure{margin-top:4vh}#plot{height:21vh}}
+@media(max-height:720px) and (min-width:851px){main{padding-top:2vh}article{top:82px}figure{margin-top:22px}h1{font-size:clamp(37px,4vw,60px)}#plot{height:18vh}}
+@media(max-height:615px) and (min-width:851px){article{position:static}}
+@media(max-width:850px){
+:root{--gap:6vw}main{display:block;padding-top:3vh;max-width:645px}
+article{position:static}header{padding-block:10px}header a{font-size:14px}
+figure{margin-top:32px;width:100%}#plot{height:clamp(118px,20vh,175px)}
+#detail{min-height:9.7em}.ledger{padding-top:0}
+body:before{background:linear-gradient(0deg,#060509 16%,#06050955 58%),url('../star-wave.png') 35% 45%/cover;opacity:.24}
+h1{font-size:clamp(31px,8.65vw,58px)}.lead{font-size:clamp(15px,4.04vw,21px)}
+summary{grid-template-columns:4.8em 1fr 2.55em 12px;gap:.41em;font-size:clamp(14px,3.6vw,18px);min-height:57px}
+.note{padding:0 0 1.2em 5.21em;font-size:clamp(14px,3.6vw,18px)}details{scroll-margin-top:72px}
+@media(max-width:374px){.note{padding-left:0}header a{font-size:13px}.lead{font-size:16px}summary{font-size:13px}.scale{font-size:10px}.controls small{font-size:10px;letter-spacing:0}#entry span{margin-left:.6em}#overview{padding:0 4px;font-size:12px}#detail{min-height:11.8em}}
+@media(max-height:680px){main{padding-top:0}figure{margin-top:16px}#plot{height:17vh;margin-block:12px 8px}.controls{margin-block:3px}}
+}
+</style>
+</head><body>
+<header><a href="../index.html" class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M22 12H2M9 5l-7 7 7 7"/></svg>Back to the wave</a>
+<a href="https://github.com/Moneer-S/DoD-Cyber-Sentinel-Challenge-June-2025/blob/main/images/scoreboard.png" target="_blank" rel="noreferrer">Scoreboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 19 19 5M5 5H19V19"/></svg></a></header>
+<main>
+<article>
+<small>June 14, 2025 <em>/</em> Solo CTF · AI-assisted</small>
+<h1>DoD Cyber Sentinel</h1>
+<p class="lead">4th of 2,156 &nbsp;·&nbsp; 17 challenges &nbsp;·&nbsp; 3&nbsp;bonus&nbsp;flags</p>
+<figure aria-label="Cumulative score over eight hours, Central time">
+<div class="scale"><span><span id="when">10:00–18:00</span><span id="zone"> CT</span></span><span id="previewGain" aria-hidden="true"></span><span id="points">2,675 points</span></div>
+<svg id="plot" tabindex="0" role="slider" aria-label="Accepted entries in time order" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" aria-valuetext="Overview" aria-controls="detail"><defs>
+<linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebc88a" stop-opacity=".17"/><stop offset="1" stop-color="#ebc88a" stop-opacity=".015"/></linearGradient>
+<radialGradient id="flare"><stop offset="0" stop-color="#ffe8c2" stop-opacity=".66"/><stop offset=".3" stop-color="#ffbc54" stop-opacity=".23"/><stop offset="1" stop-color="#ffbc54" stop-opacity="0"/></radialGradient>
+<clipPath id="past"><rect id="extent" width="0" height="100%"/></clipPath>
+<linearGradient id="band"><stop stop-color="#ffde9d" stop-opacity="0"/><stop offset="1" stop-color="#ffde9d" stop-opacity=".085"/></linearGradient></defs>
+<g id="field"></g>
+<g id="pointer" visibility="hidden">
+<svg id="scan" width="100%" height="100%" overflow="hidden"><rect id="tint" width="42" height="100%" fill="url(#band)"/></svg>
+<path id="guide" fill="none" stroke="#f0cd92" stroke-dasharray="3 4" opacity=".76"/>
+<g id="pin"><circle r="24" fill="url(#flare)"/><circle class="ring" r="8" fill="#110d0d" stroke="#f0cd92" stroke-width="1.3"/><circle r="3.6" fill="#fff6e6"/></g>
+<g id="badge"><rect width="47" height="23" rx="4" fill="#f0cd92"/><text id="gain" x="23.5" y="16" fill="#1d140d" text-anchor="middle"></text></g>
+</g></svg>
+<div class="marks"><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span></div>
+<figcaption>
+<div class="controls">
+<small><span id="entry">Explore 20 entries</span></small>
+<button id="overview" disabled>Overview</button>
+<button id="previous" aria-label="Previous entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22 12H3m7 7-7-7 7-7"/></svg></button>
+<button id="next" aria-label="Next entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
+</div>
+<div id="detail" aria-live="polite" aria-atomic="true"><p>I was in second place when I submitted my last flag at 16:18. My score stayed at 2,675. Two people passed me before time ran out.</p></div>
+</figcaption>
+</figure>
+</article>
+<div class="ledger">
+<section><small>Accepted entries</small><small>Points</small></section>
+<details data-t="10:00:08" data-s="50"><summary><time>10:00:08</time><span>Slack Onboarding Flag</span><b>+50</b><i></i></summary>
+<div class="note"><small>Bonus &nbsp; / &nbsp; 50 total</small><p>Find the welcome flag in the competition’s Slack workspace.</p></div></details>
+<details data-t="10:00:27" data-s="100"><summary><time>10:00:27</time><span>Flag Submission Practice Flag</span><b>+50</b><i></i></summary>
+<div class="note"><small>Bonus &nbsp; / &nbsp; 100 total</small><p>Submit a sample flag to check the competition’s scoring interface.</p></div></details>
+<details data-t="10:03:17" data-s="175"><summary><time>10:03:17</time><span>Secret.txt Society</span><b>+75</b><i></i></summary>
+<div class="note"><small>Web security &nbsp; / &nbsp; 175 total</small><p>A developer left a text file on a public website. The site’s instructions for web crawlers gave away where to look.</p></div></details>
+<details data-t="10:03:49" data-s="250"><summary><time>10:03:49</time><span>Behind the Beat</span><b>+75</b><i></i></summary>
+<div class="note"><small>Forensics &nbsp; / &nbsp; 250 total</small><p>An intercepted MP3 played a single tone. The message was in the file’s metadata.</p></div></details>
+<details data-t="10:10:11" data-s="325"><summary><time>10:10:11</time><span>Cafe Confidential</span><b>+75</b><i></i></summary>
+<div class="note"><small>OSINT &nbsp; / &nbsp; 325 total</small><p>A slice of cake and a nearby landmark appeared in photos taken minutes apart. Identify the café and the street.</p></div></details>
+<details data-t="10:11:34" data-s="400"><summary><time>10:11:34</time><span>Packet Whisperer</span><b>+75</b><i></i></summary>
+<div class="note"><small>Networking &nbsp; / &nbsp; 400 total</small><p>A packet capture included a web login. Identify the password that crossed the network in plain text.</p></div></details>
+<details data-t="10:12:19" data-s="475"><summary><time>10:12:19</time><span>Hardcoded Lies</span><b>+75</b><i></i></summary>
+<div class="note"><small>Malware / RE &nbsp; / &nbsp; 475 total</small><p>A program appeared to do nothing useful. Its embedded configuration contained the missing information.</p></div></details>
+<details data-t="10:12:43" data-s="550"><summary><time>10:12:43</time><span>Hidden in Plain Sight</span><b>+75</b><i></i></summary>
+<div class="note"><small>Forensics &nbsp; / &nbsp; 550 total</small><p>An ordinary selfie appeared on a suspect’s social media account. The image metadata carried a hidden message.</p></div></details>
+<details data-t="10:15:12" data-s="625"><summary><time>10:15:12</time><span>Encoded Evidence</span><b>+75</b><i></i></summary>
+<div class="note"><small>Malware / RE &nbsp; / &nbsp; 625 total</small><p>An invoice attachment pointed to encoded content hosted elsewhere. Recover the message associated with the script.</p></div></details>
+<details data-t="10:32:25" data-s="775"><summary><time>10:32:25</time><span>Problems in North TORbia</span><b>+150</b><i></i></summary>
+<div class="note"><small>OSINT &nbsp; / &nbsp; 775 total</small><p>A ransom note appeared, yet the files were intact. The evidence led to a payment site on Tor.</p></div></details>
+<details data-t="11:19:27" data-s="925"><summary><time>11:19:27</time><span>Hoasted Toasted</span><b>+150</b><i></i></summary>
+<div class="note"><small>Recon &nbsp; / &nbsp; 925 total</small><p>A supposedly internal site shared infrastructure with a public one. Identify the site behind the public address.</p></div></details>
+<details data-t="12:10:50" data-s="1075"><summary><time>12:10:50</time><span>Listening Post</span><b>+150</b><i></i></summary>
+<div class="note"><small>Forensics &nbsp; / &nbsp; 1,075 total</small><p>A radio recording relayed by satellite contained a sequence of telephone keypad tones. What message did they carry?</p></div></details>
+<details data-t="12:57:36" data-s="1225"><summary><time>12:57:36</time><span>Field Reports Mayhem</span><b>+150</b><i></i></summary>
+<div class="note"><small>Web security &nbsp; / &nbsp; 1,225 total</small><p>An agent’s archive showed only their own reports. The leader’s pizza discount code was in someone else’s report.</p></div></details>
+<details data-t="13:10:39" data-s="1425"><summary><time>13:10:39</time><span>None Shall Pass</span><b>+200</b><i></i></summary>
+<div class="note"><small>Web security &nbsp; / &nbsp; 1,425 total</small><p>An ordinary agent had a valid access token. Could the gateway keep that agent out of files reserved for administrators?</p></div></details>
+<details data-t="13:21:20" data-s="1725"><summary><time>13:21:20</time><span>The Great Juche Jaguar GraphQL Heist</span><b>+300</b><i></i></summary>
+<div class="note"><small>Web security &nbsp; / &nbsp; 1,725 total</small><p>Find the information protected by a GraphQL service. The challenge spanned the proxy in front of it, cloud metadata and the API’s own permissions.</p></div></details>
+<details data-t="14:12:06" data-s="1925"><summary><time>14:12:06</time><span>overSSHaring</span><b>+200</b><i></i></summary>
+<div class="note"><small>Networking &nbsp; / &nbsp; 1,925 total</small><p>An exposed file share held an Active Directory backup and Windows registry data. The question was what that exposure meant for a separate SSH server.</p></div></details>
+<details data-t="15:33:51" data-s="2125"><summary><time>15:33:51</time><span>Inspo</span><b>+200</b><i></i></summary>
+<div class="note"><small>OSINT &nbsp; / &nbsp; 2,125 total</small><p>Locate a gaming hall from two photos. The clock on a skybridge and a pair of towers helped connect a press photo to an older satellite view.</p></div></details>
+<details data-t="15:58:03" data-s="2425"><summary><time>15:58:03</time><span>Iron Potato Delicacy</span><b>+300</b><i></i></summary>
+<div class="note"><small>Cryptography &nbsp; / &nbsp; 2,425 total</small><p>A single file called what_is_pizza.hex survived in a fictional vault. Recover the leader’s hidden directive.</p></div></details>
+<details data-t="16:11:51" data-s="2475"><summary><time>16:11:51</time><span>Post-Competition Survey Flag</span><b>+50</b><i></i></summary>
+<div class="note"><small>Bonus &nbsp; / &nbsp; 2,475 total</small><p>Complete the event survey and submit the bonus flag.</p></div></details>
+<details data-t="16:18:41" data-s="2675"><summary><time>16:18:41</time><span>Screamin' Streamin'</span><b>+200</b><i></i></summary>
+<div class="note"><small>Recon &nbsp; / &nbsp; 2,675 total</small><p>A network video stream had been left exposed. Identify the right feed and read the sign visible on camera.</p></div></details>
+<footer class="foot"><span>17 technical solves across 7 categories</span><a href="https://github.com/Moneer-S/DoD-Cyber-Sentinel-Challenge-June-2025#2-methodology--approach" target="_blank" rel="noreferrer">Method &amp; write-ups ↗</a></footer>
+</div></main>
+<script>
+const $=id=>document.getElementById(id), all=Array.from(document.querySelectorAll('details')),plot=$('plot');
+const intro=$('detail').firstElementChild, invitation=$('entry').textContent;
+const entries=all.map(d=>({
+ time:d.dataset.t,score:Number(d.dataset.s),gain:d.querySelector('b').textContent,
+ title:d.querySelector('summary span').textContent,category:d.querySelector('.note small').textContent.split(/\s+\/\s+[\d,]+ total/)[0].trim(),
+ note:d.querySelector('.note p').textContent
+}));
+const last=entries.length-1;
+let selected=-1, cursor=-1, xy=[], paths=[], preview=false, drag=null;
+function draw(){
+ const w=plot.clientWidth-6,h=plot.clientHeight-6;
+ const x=t=>{const [hh,mm,ss]=t.split(':').map(Number);return 3+w*((hh-10)*3600+mm*60+ss)/28800};
+ const y=s=>3+h*(1-s/2675);
+ xy=entries.map(d=>[x(d.time),y(d.score)]);
+ let path='M3 '+(h+3),grid='',dots='';
+ for(let i=0;i<9;i++)grid+='M'+(3+i*w/8)+' 0v'+(h+6);
+ for(let score=0;score<=2500;score+=500)grid+='M0 '+y(score)+'h'+(w+6);
+ xy.forEach(([px,py],idx)=>{
+  path+='H'+px+'V'+py;
+  paths[idx]=path;
+  dots+='<circle data-index="'+idx+'" class="dot" cx="'+px+'" cy="'+py+'" r="2.25"/>';
+ });
+ path+='H'+(w+3);
+ paths[last]=path;
+ $('field').innerHTML='<path d="'+grid+'" stroke="#ffedca22" stroke-width="1"/><path d="'+path+'V'+(3+h)+'H3Z" fill="url(#fill)"/><path d="'+path+'" fill="none" stroke="#997b58" stroke-width="1.25"/><path id="trace" fill="none" stroke="#e9c182" stroke-width="1.6"/><circle id="finish" cx="'+xy[last][0]+'" cy="'+xy[last][1]+'" r="18" fill="url(#flare)"/>'+dots;
+ if(preview)show(selected);else mark();
+}
+function mark(){
+ const i=cursor<0?last:cursor;
+ $('trace').setAttribute('d',paths[preview?last:i]);
+ $('trace').setAttribute('clip-path',preview?'url(#past)':'none');
+ $('previewGain').textContent=preview?entries[i].gain:'';
+ $('pointer').classList.toggle('preview',preview);
+ $('field').querySelectorAll('.dot').forEach((dot,j)=>dot.classList.toggle('later',j>i));
+ $('finish').setAttribute('visibility',cursor<0?'visible':'hidden');
+ $('pointer').setAttribute('visibility',cursor<0?'hidden':'visible');
+ if(cursor<0)return;
+ const [x,y]=xy[i],h=plot.clientHeight;
+ $('pin').setAttribute('transform','translate('+x+' '+y+')');
+ if(preview)return;
+ $('guide').setAttribute('d','M'+x+' 0V'+h);
+ // Keep the award on the empty side of the staircase, away from the pointer.
+ const left=x>66 && y>34;
+ const bx=left?x-61:Math.min(x+14,plot.clientWidth-48);
+ let by=left?y-33:y+10;
+ if(by+23>h){
+  // At the dense opening the steps climb through the normal label position.
+  const high=Math.min(...xy.filter(([px])=>px<=bx+51).map(([,py])=>py));
+  by=Math.max(0,high-29);
+ }
+ $('badge').setAttribute('transform','translate('+bx+' '+by+')');
+ $('gain').textContent=entries[i].gain;
+}
+function show(k,peek=false){
+ const a=entries[k];
+ cursor=k; preview=peek; mark();
+ $('when').textContent=a?a.time:'10:00–18:00';
+ $('points').textContent=a&&k!==last?a.score.toLocaleString('en-US')+' / 2,675':'2,675 points';
+ $('entry').textContent=invitation;
+ $('detail').setAttribute('aria-live',peek?'off':'polite');
+ if(a){
+  const ordinal=String(k+1).padStart(2,'0')+' / '+entries.length;
+  $('entry').textContent=ordinal;
+  const tag=document.createElement('span');tag.textContent=a.category;$('entry').append(tag);
+  const title=document.createElement('h2'),note=document.createElement('p');
+  title.textContent=a.title;note.textContent=a.note;
+  const info=document.createElement('span');info.className='sr-only';
+  info.textContent=ordinal+', '+a.time+', '+a.category+', '+a.gain+' points, '+$('points').textContent+' total. ';
+  $('detail').replaceChildren(info,title,note);
+ }else $('detail').replaceChildren(intro);
+ $('previous').disabled=k===0;
+ $('next').disabled=k===last;
+ $('overview').disabled=!a;
+ all.forEach((d,j)=>d.classList.toggle('current',j===k));
+}
+function select(i){
+ const focused=document.activeElement;
+ selected=Math.max(-1,Math.min(last,i));
+ const a=entries[selected];
+ plot.setAttribute('aria-valuenow',selected+1);
+ plot.setAttribute('aria-valuetext',a?(selected+1)+' of '+entries.length+', '+a.title+', '+a.time+', '+a.gain+' points':'Overview');
+ show(selected);
+ if(focused?.disabled&&focused.closest('figure'))plot.focus({preventScroll:true});
+}
+function locate(x,y){
+ const distance=xy.map(([px,py])=>Math.hypot(x-px,y-py));
+ const closest=distance.indexOf(Math.min(...distance));
+ // Direct hits win, even among the closely spaced first few flags.
+ if(distance[closest]<9)return closest;
+ // On a plateau, show the flag that earned the score at this time.
+ for(let i=last;i>0;i--)if(x>=xy[i][0])return i;
+ return 0;
+}
+function scrub(e,commit=false){
+ const box=plot.getBoundingClientRect();
+ const x=Math.max(0,Math.min(box.width,e.clientX-box.left));
+ const i=locate(x,e.clientY-box.top);
+ if(commit){select(i);plot.focus({preventScroll:true});return}
+ // The scan line and the highlighted path track every pixel. Only a
+ // recorded score change can move the event dot or update the text.
+ if(i!==cursor||!preview)show(i,true);
+ $('guide').setAttribute('d','M'+x+' 0V'+box.height);
+ $('extent').setAttribute('width',x);
+ $('tint').setAttribute('x',x-42);
+}
+plot.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||drag!==null)return;
+ drag=e.pointerId;
+ plot.setPointerCapture(drag);
+ scrub(e);
+});
+plot.addEventListener('pointermove',e=>{
+ if(drag===null ? e.pointerType==='touch' : e.pointerId!==drag)return;
+ scrub(e);
+});
+plot.addEventListener('pointerup',e=>{
+ if(drag!==e.pointerId)return;
+ drag=null;
+ scrub(e,true);
+});
+function cancelDrag(e){
+ if(e.pointerId!==drag)return;
+ drag=null;
+ if(preview)show(selected);
+}
+plot.addEventListener('pointercancel',cancelDrag);
+plot.addEventListener('lostpointercapture',cancelDrag);
+plot.addEventListener('pointerleave',()=>{
+ if(drag===null&&preview)show(selected);
+});
+plot.addEventListener('click',e=>{
+ // Pointer clicks already committed on release. Keep assistive clicks.
+ if(e.detail===0)select(cursor<0?0:cursor);
+});
+$('previous').onclick=()=>select(selected<0?last:selected-1);
+$('next').onclick=()=>select(selected+1);
+$('overview').onclick=()=>select(-1);
+document.querySelector('figure').addEventListener('keydown',e=>{
+ const previous=cursor<0?last:Math.max(0,cursor-1);
+ const keys={ArrowLeft:previous,ArrowDown:previous,
+  ArrowRight:cursor+1,ArrowUp:cursor+1,Home:0,End:last};
+ if(e.key in keys){e.preventDefault();select(keys[e.key])}
+ else if(e.target===plot&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(cursor<0?0:cursor)}
+});
+all.forEach((d,k)=>{d.querySelector('summary').onclick=e=>{e.preventDefault();const top=d.getBoundingClientRect().top;
+ const i=d.open?-1:k;
+ all.forEach((row,j)=>row.open=i===j);select(i);
+ const delta=d.getBoundingClientRect().top-top;if(delta)scrollBy(0,delta);
+}});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ if(cursor!==-1||all.some(d=>d.open)){all.forEach(d=>d.open=false);select(-1)}
+ else document.querySelector('.back').click();
+});
+new ResizeObserver(draw).observe(plot);draw();
+</script></body></html>
